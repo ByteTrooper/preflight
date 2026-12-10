@@ -1,0 +1,25 @@
+name: action-selftest
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  use-the-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run preflight on this repository through the action
+        id: preflight
+        uses: ./
+        with:
+          section: Tests
+          markdown: preflight-report.md
+      - name: Show the output the action returned
+        run: echo "status=${{ steps.preflight.outputs.status }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-report
+          path: preflight-report.md
