@@ -1,0 +1,47 @@
+"""End-to-end: the CLI a judge will actually type."""
+
+from preflight.cli import main
+
+
+def test_passing_repo_exits_zero(tmp_path, capsys):
+    (tmp_path / "README.md").write_text(
+        "# demo\n\n## Quickstart\n\n```bash\necho ready\n```\n", encoding="utf-8"
+    )
+
+    assert main(["check", str(tmp_path)]) == 0
+    assert "PASS" in capsys.readouterr().out
+
+
+def test_failing_repo_exits_one(tmp_path, capsys):
+    (tmp_path / "README.md").write_text(
+        "# demo\n\n## Quickstart\n\n```bash\necho boom >&2; exit 2\n```\n", encoding="utf-8"
+    )
+
+    assert main(["check", str(tmp_path)]) == 1
+    assert "would stop at step 1 of 1" in capsys.readouterr().out
+
+
+def test_list_does_not_run_anything(tmp_path, capsys):
+    marker = tmp_path / "ran.txt"
+    (tmp_path / "README.md").write_text(
+        f"# demo\n\n```bash\ntouch {marker}\n```\n", encoding="utf-8"
+    )
+
+    assert main(["check", str(tmp_path), "--list"]) == 0
+    assert not marker.exists()
+
+
+def test_missing_readme_is_a_usage_error(tmp_path):
+    assert main(["check", str(tmp_path)]) == 2
+
+
+def test_markdown_report_is_written(tmp_path):
+    (tmp_path / "README.md").write_text(
+        "# demo\n\n```bash\necho fine\n```\n", encoding="utf-8"
+    )
+    out = tmp_path / "report.md"
+
+    main(["check", str(tmp_path), "--markdown", str(out)])
+
+    assert out.is_file()
+    assert "preflight report" in out.read_text(encoding="utf-8")
