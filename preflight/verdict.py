@@ -81,7 +81,8 @@ class Report:
         return (
             f"A stranger would stop at step {index} of {len(self.steps)}{where}: "
             f"`{step.command}` {reason} after {step.duration_s:.1f}s.{skipped_note}\n"
-            f"  error: {step.first_error_line()}"
+            f"  error: {step.first_error_line()}\n"
+            f"  cause: {step.cause()}"
         )
 
     def to_dict(self) -> dict:
@@ -103,6 +104,7 @@ class Report:
                     "exit_code": s.exit_code,
                     "duration_s": round(s.duration_s, 3),
                     "timed_out": s.timed_out,
+                    "cause": s.cause(),
                     "ok": s.ok,
                 }
                 for s in self.steps
@@ -135,6 +137,6 @@ class Report:
         if failing is not None:
             lines += ["", "## What a stranger sees", "", "```"]
             lines.append(failing.first_error_line())
-            lines += ["```"]
+            lines += ["```", "", f"Likely cause: {failing.cause()}."]
         lines.append("")
         return "\n".join(lines)

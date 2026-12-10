@@ -1,0 +1,71 @@
+name: preflight
+description: Run the commands your README documents and fail where a stranger would get stuck
+author: ByteTrooper
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  path:
+    description: Repository path to check
+    required: false
+    default: "."
+  section:
+    description: Only run sections whose heading contains this text
+    required: false
+    default: ""
+  all:
+    description: Run every command in the README, not just the quickstart
+    required: false
+    default: "false"
+  limit:
+    description: Most commands to run
+    required: false
+    default: "10"
+  timeout:
+    description: Seconds allowed per command
+    required: false
+    default: "300"
+  markdown:
+    description: Where to write the markdown report
+    required: false
+    default: preflight-report.md
+
+outputs:
+  status:
+    description: pass, fail, or empty when the README documents nothing runnable
+    value: ${{ steps.check.outputs.status }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        PF_PATH: ${{ inputs.path }}
+        PF_SECTION: ${{ inputs.section }}
+        PF_ALL: ${{ inputs.all }}
+        PF_LIMIT: ${{ inputs.limit }}
+        PF_TIMEOUT: ${{ inputs.timeout }}
+        PF_MARKDOWN: ${{ inputs.markdown }}
+      run: |
+        set -u
+        args=(check "$PF_PATH" --timeout "$PF_TIMEOUT" --limit "$PF_LIMIT" --markdown "$PF_MARKDOWN")
+        if [ -n "$PF_SECTION" ]; then
+          args+=(--section "$PF_SECTION")
+        fi
+        if [ "$PF_ALL" = "true" ]; then
+          args+=(--all)
+        fi
+
+        set +e
+        PYTHONPATH="${GITHUB_ACTION_PATH}${PYTHONPATH:+:$PYTHONPATH}" python3 -m preflight "${args[@]}"
+        code=$?
+        set -e
+
+        if [ "$code" -eq 0 ]; then
+          echo "status=pass" >> "$GITHUB_OUTPUT"
+        else
+          echo "status=fail" >> "$GITHUB_OUTPUT"
+        fi
+        exit "$code"

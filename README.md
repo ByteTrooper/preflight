@@ -79,6 +79,23 @@ Flags: `--timeout SECONDS` per command (default 300), `--limit N` commands at mo
 6. Commands for another platform, or that need root, or that pipe a downloaded script into a shell, are skipped and listed with the reason. They never count as failures.
 7. Commands run with `bash -lc` in the scratch copy, with `CI=1` and `PREFLIGHT=1` set.
 
+## Use it in CI
+
+```yaml
+- uses: actions/checkout@v4
+- uses: ByteTrooper/preflight@main
+  with:
+    section: Quickstart   # optional
+    markdown: preflight-report.md
+- uses: actions/upload-artifact@v4
+  if: always()
+  with:
+    name: preflight-report
+    path: preflight-report.md
+```
+
+The action exits non-zero when a documented command fails, so the job goes red exactly where a new reader would give up. Skipped commands never fail the build.
+
 ## Tests
 
 ```bash

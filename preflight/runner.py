@@ -9,6 +9,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from .cause import explain
+
 IGNORED = shutil.ignore_patterns(
     ".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "*.pyc"
 )
@@ -31,6 +33,10 @@ class StepResult:
     @property
     def ok(self) -> bool:
         return self.exit_code == 0 and not self.timed_out
+
+    def cause(self) -> str:
+        """Why this step probably failed, in plain words."""
+        return explain(f"{self.stderr}\n{self.stdout}", self.exit_code)
 
     def first_error_line(self) -> str:
         """The most useful single line to show a human: stderr, else stdout, else the exit code."""

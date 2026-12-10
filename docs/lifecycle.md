@@ -10,7 +10,7 @@ The challenge asks for a project taken through all eight stages: Understand, Pla
 | Test | Prove the parser and runner on hostile input | `tests/`, coverage report, fixtures for console blocks, continuations, timeouts | Tests written before implementation; `pytest -q` in the loop |
 | Review | Someone other than the author reads the diff | PRs with `@codex review`, every finding triaged in the PR thread | Codex review on every PR, security lens on the runner |
 | Document | A stranger can use it without asking | README quickstart that preflight itself checks, `docs/`, AGENTS.md | `/init` then hand-edited; docs regenerated when behavior changes |
-| Ship | It runs somewhere other than the laptop | GitHub Action, PyPI-style release tag, live report page | Codex CLI in CI (`codex exec`) for the nightly run |
+| Ship | It runs somewhere other than the laptop | `action.yml` a stranger can paste in, tagged release, live report page | Codex CLI in CI (`codex exec`) for the nightly run |
 | Automate | It runs without a human | Nightly workflow that checks the repos listed in `watchlist.yml` and opens an issue on a new failure | Scheduled task + GitHub Actions; low reasoning, cheap model, no human in the loop |
 
 ## Model and reasoning-effort policy
