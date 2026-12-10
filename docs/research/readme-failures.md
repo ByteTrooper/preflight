@@ -63,4 +63,4 @@ Four of nineteen yielded nothing, and that is not a defect: for a mature project
 
 `preflight/policy.py` decides what to run and says why not. Commands for another platform or that need root are skipped, and so are commands that pipe a downloaded script into a shell unless `--allow-remote-installs` is passed. Skipped steps print as `SKIP` with the reason, do not count as failures, and appear in the JSON and markdown reports. A README whose every command is skipped reports "nothing runnable here" and exits 0, because that is not the README's fault.
 
-Classes 7 and 8 are design work for the next commit: a quickstart selector (install/setup/getting-started sections, or the first runnable block) with `--all` to override.
+Classes 7 and 8 are handled by `preflight/select.py`: by default preflight runs the quickstart sections (install, setup, getting started, run it), capped at ten commands, and falls back to the first block when no heading reads like a quickstart. `--all` runs everything. On bat that turns 99 commands into 1; on uv, 24 into 5.

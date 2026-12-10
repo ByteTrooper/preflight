@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__
 from .policy import decide
 from .readme_parse import parse_readme
+from .select import DEFAULT_LIMIT, select
 from .runner import copy_repo, run_steps
 from .verdict import Report, Skipped
 
@@ -40,6 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--keep-going", action="store_true", help="continue after a failure")
     check.add_argument("--in-place", action="store_true", help="run in the repo instead of a copy")
     check.add_argument("--list", action="store_true", help="print the commands without running them")
+    check.add_argument("--all", action="store_true", help="run every command in the README, not just the quickstart")
+    check.add_argument("--limit", type=int, default=DEFAULT_LIMIT, help=f"most commands to run (default: {DEFAULT_LIMIT})")
     check.add_argument("--json", action="store_true", help="machine-readable output")
     check.add_argument("--markdown", metavar="PATH", help="write a markdown report here")
     check.add_argument(
@@ -63,13 +66,20 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     parsed = parse_readme(readme)
-    commands = parsed.in_sections(args.section)
+    if args.section:
+        commands = parsed.in_sections(args.section)
+        selection_reason = "the sections you asked for"
+        omitted = 0
+    else:
+        selection = select(parsed.commands, run_all=args.all, limit=args.limit)
+        commands, selection_reason, omitted = selection.commands, selection.reason, selection.omitted
 
     if not commands:
         print("No runnable commands found in the README. Nothing to check.")
         return 0
 
     if args.list:
+        print(f"# {len(commands)} command(s) from {selection_reason}")
         for index, command in enumerate(commands, start=1):
             verdict = decide(command.text, args.allow_remote_installs)
             label = "run " if verdict.run else "skip"
@@ -93,7 +103,8 @@ def main(argv: list[str] | None = None) -> int:
 
         print(
             f"{_paint('preflight ' + __version__, BOLD, colour)} - {workdir}\n"
-            f"README: {len(commands)} command(s) in {len(parsed.sections)} section(s)\n"
+            f"README: {len(commands)} command(s) from {selection_reason}"
+            f" ({len(parsed.sections)} sections in the file)\n"
         )
         steps = run_steps(
             runnable,
@@ -120,6 +131,9 @@ def main(argv: list[str] | None = None) -> int:
     if report.status != "pass":
         print()
         print(report.summary())
+
+    if omitted:
+        print(f"\n{_paint('note', DIM, colour)}: {omitted} more command(s) in this README were not run. Use --all.")
 
     if args.markdown:
         Path(args.markdown).write_text(report.to_markdown(), encoding="utf-8")

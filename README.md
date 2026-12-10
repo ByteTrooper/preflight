@@ -62,9 +62,12 @@ python3 -m preflight check . --section "Quickstart"
 
 # keep going after a failure, write a report
 python3 -m preflight check . --keep-going --markdown preflight-report.md
+
+# run every command, including the 40 usage examples
+python3 -m preflight check . --all
 ```
 
-Flags: `--timeout SECONDS` per command (default 300), `--in-place` to run in the repo instead of a copy, `--json` for machine output.
+Flags: `--timeout SECONDS` per command (default 300), `--limit N` commands at most (default 10), `--all` to ignore the quickstart selection, `--allow-remote-installs` to also run `curl ... | sh`, `--in-place` to run in the repo instead of a copy, `--json` for machine output.
 
 ## How it decides what to run
 
@@ -72,7 +75,9 @@ Flags: `--timeout SECONDS` per command (default 300), `--in-place` to run in the
 2. Inside `console` blocks, only lines starting with `$ ` are commands; the rest is treated as output.
 3. Lines starting with `#` are comments, not commands. A trailing `\` joins the next line.
 4. Each command is tagged with the nearest heading above it, so `--section` can filter.
-5. Commands run with `bash -lc` in the scratch copy, with `CI=1` and `PREFLIGHT=1` set.
+5. By default only the quickstart runs: sections whose heading says install, setup, getting started or run it, capped at ten commands. A README with none of those falls back to its first block. `--all` runs everything.
+6. Commands for another platform, or that need root, or that pipe a downloaded script into a shell, are skipped and listed with the reason. They never count as failures.
+7. Commands run with `bash -lc` in the scratch copy, with `CI=1` and `PREFLIGHT=1` set.
 
 ## Tests
 
