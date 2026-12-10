@@ -90,3 +90,48 @@ def test_readme_without_commands_is_empty(tmp_path):
     readme.write_text("# nothing here\n\nJust prose.\n", encoding="utf-8")
 
     assert parse_readme(readme).commands == []
+
+
+UNLABELED = """# demo
+
+```
+python ghosted.py demo
+```
+
+```
+src/
+  main.py
+  config.yaml
+```
+
+```
+$ npm start
+ready on 3000
+```
+"""
+
+
+def test_unlabeled_fence_with_commands_is_parsed(tmp_path):
+    readme = tmp_path / "README.md"
+    readme.write_text(UNLABELED, encoding="utf-8")
+
+    texts = [c.text for c in parse_readme(readme).commands]
+
+    assert "python ghosted.py demo" in texts
+    assert "npm start" in texts
+
+
+def test_unlabeled_fence_with_a_directory_tree_is_not_run(tmp_path):
+    readme = tmp_path / "README.md"
+    readme.write_text(UNLABELED, encoding="utf-8")
+
+    texts = [c.text for c in parse_readme(readme).commands]
+
+    assert not any("main.py" in t for t in texts)
+
+
+def test_env_assignment_prefix_still_counts_as_a_command():
+    from preflight.readme_parse import looks_like_shell
+
+    assert looks_like_shell([(1, "API_KEY=x python app.py")])
+    assert not looks_like_shell([(1, "name: value"), (2, "other: thing")])

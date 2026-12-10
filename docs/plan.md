@@ -25,10 +25,11 @@ Find the commands a reader would run.
 - `--json` for machines, `--markdown` for a committed report.
 - **Acceptance**: the summary for a failing repo names `step N of M` and includes the error text.
 
-## M4 - Run on real repositories (next)
+## M4 - Run on real repositories (started 10 Dec)
 
 - `preflight check` against 20 public repos; every failure triaged as "README is wrong" or "preflight is wrong".
 - A `docs/research/readme-failures.md` table with the class of each failure.
+- **Progress**: 9 repos parsed, 9/9 after handling untagged fences (was 4/9). Six failure classes named in `docs/research/readme-failures.md`; 21 repos to go.
 - **Acceptance**: at least five distinct failure classes documented, each with a link to the repo and the command.
 
 ## M5 - Ship it
