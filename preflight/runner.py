@@ -41,9 +41,14 @@ class StepResult:
     def first_error_line(self) -> str:
         """The most useful single line to show a human: stderr, else stdout, else the exit code."""
         for stream in (self.stderr, self.stdout):
-            for line in stream.splitlines():
-                if line.strip():
-                    return line.strip()
+            lines = [line.strip() for line in stream.splitlines() if line.strip()]
+            if not lines:
+                continue
+            # A Python traceback ends with the line that actually says what went wrong.
+            if any(line.startswith("Traceback (most recent call last)") for line in lines):
+                return lines[-1]
+            # stderr usually opens with the error; stdout usually ends with it.
+            return lines[0] if stream is self.stderr else lines[-1]
         if self.timed_out:
             return "command timed out"
         return f"exited {self.exit_code} with no output"

@@ -80,3 +80,10 @@ def test_keep_going_runs_everything(tmp_path):
 
     assert len(results) == 2
     assert "after" in results[1].stdout
+
+
+def test_traceback_reports_the_last_line_not_the_word_traceback(tmp_path):
+    result = run_command("python3 -c 'import missing_module_xyz'", cwd=tmp_path)
+
+    assert not result.ok
+    assert result.first_error_line().startswith("ModuleNotFoundError")

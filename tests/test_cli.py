@@ -59,3 +59,11 @@ def test_skipped_commands_are_reported_not_failed(tmp_path, capsys):
     assert code == 0
     assert out.count("SKIP") == 2
     assert "Nothing runnable here" in out
+
+
+def test_the_example_repos_do_what_the_readme_says(tmp_path, capsys):
+    root = __import__("pathlib").Path(__file__).resolve().parent.parent
+
+    assert main(["check", str(root / "examples" / "good-demo")]) == 0
+    assert main(["check", str(root / "examples" / "broken-demo")]) == 1
+    assert "ModuleNotFoundError" in capsys.readouterr().out

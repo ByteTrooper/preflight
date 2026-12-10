@@ -10,16 +10,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run preflight on this repository through the action
-        id: preflight
+
+      - name: A README that works must pass
+        id: good
         uses: ./
         with:
-          section: Tests
-          markdown: preflight-report.md
-      - name: Show the output the action returned
-        run: echo "status=${{ steps.preflight.outputs.status }}"
+          path: examples/good-demo
+          markdown: good-report.md
+
+      - name: A README that lies must fail
+        id: bad
+        uses: ./
+        continue-on-error: true
+        with:
+          path: examples/broken-demo
+          markdown: bad-report.md
+
+      - name: Check the action reported both outcomes
+        run: |
+          echo "good=${{ steps.good.outputs.status }} bad=${{ steps.bad.outputs.status }}"
+          test "${{ steps.good.outputs.status }}" = "pass"
+          test "${{ steps.bad.outputs.status }}" = "fail"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: selftest-report
-          path: preflight-report.md
+          name: selftest-reports
+          path: "*-report.md"
