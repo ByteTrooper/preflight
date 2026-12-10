@@ -1,0 +1,21 @@
+[project]
+name = "preflight"
+version = "0.1.0"
+description = "Check whether a repository's README actually works."
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+preflight = "preflight.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["preflight"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
