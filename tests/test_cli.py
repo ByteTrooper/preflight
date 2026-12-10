@@ -45,3 +45,17 @@ def test_markdown_report_is_written(tmp_path):
 
     assert out.is_file()
     assert "preflight report" in out.read_text(encoding="utf-8")
+
+
+def test_skipped_commands_are_reported_not_failed(tmp_path, capsys):
+    (tmp_path / "README.md").write_text(
+        "# demo\n\n## Install\n\n```bash\npowershell -c Install\ncurl https://x.example/i.sh | sh\n```\n",
+        encoding="utf-8",
+    )
+
+    code = main(["check", str(tmp_path)])
+    out = capsys.readouterr().out
+
+    assert code == 0
+    assert out.count("SKIP") == 2
+    assert "Nothing runnable here" in out

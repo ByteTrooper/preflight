@@ -13,6 +13,15 @@ STATUS_FAIL = "fail"
 STATUS_EMPTY = "empty"
 
 
+@dataclass(frozen=True)
+class Skipped:
+    """A documented command preflight chose not to run, and why."""
+
+    command: str
+    section: str
+    reason: str
+
+
 @dataclass
 class Report:
     """The result of checking one repository."""
@@ -22,6 +31,7 @@ class Report:
     steps: list[StepResult] = field(default_factory=list)
     checked_at: str = ""
     total_commands: int = 0
+    skipped: list[Skipped] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not self.checked_at:
@@ -46,12 +56,20 @@ class Report:
     def summary(self) -> str:
         """One paragraph a human can act on."""
         if self.status == STATUS_EMPTY:
+            if self.skipped:
+                return (
+                    f"Nothing runnable here: {len(self.skipped)} documented command(s) "
+                    "skipped because they are for another platform or pipe a remote install script."
+                )
             return "No runnable commands found in the README. Nothing to check."
 
         elapsed = sum(s.duration_s for s in self.steps)
+        skipped_note = ""
+        if self.skipped:
+            skipped_note = f" ({len(self.skipped)} skipped: not runnable on this machine)"
         if self.status == STATUS_PASS:
             return (
-                f"README works: {len(self.steps)} command(s) ran clean in {elapsed:.1f}s. "
+                f"README works: {len(self.steps)} command(s) ran clean in {elapsed:.1f}s{skipped_note}. "
                 "A stranger could get this running from the docs."
             )
 
@@ -62,7 +80,7 @@ class Report:
         reason = "timed out" if step.timed_out else f"exited {step.exit_code}"
         return (
             f"A stranger would stop at step {index} of {len(self.steps)}{where}: "
-            f"`{step.command}` {reason} after {step.duration_s:.1f}s.\n"
+            f"`{step.command}` {reason} after {step.duration_s:.1f}s.{skipped_note}\n"
             f"  error: {step.first_error_line()}"
         )
 
@@ -74,6 +92,10 @@ class Report:
             "checked_at": self.checked_at,
             "status": self.status,
             "summary": self.summary(),
+            "skipped": [
+                {"command": k.command, "section": k.section, "reason": k.reason}
+                for k in self.skipped
+            ],
             "steps": [
                 {
                     "command": s.command,

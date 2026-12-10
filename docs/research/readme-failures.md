@@ -36,3 +36,31 @@ Parsing coverage on the same nine repos went from 4/9 to 9/9.
 - 21 more repos, at least half not written by me, weighted toward projects with a quickstart a stranger would try.
 - Record, for each: the command, the exit code, and whether the cause was the README, the environment, or preflight.
 - Anything that turns out to be preflight's fault gets a test before it gets a fix.
+
+## Second pass: 19 READMEs I did not write
+
+Fetched `README.md` from the default branch of 19 well-known projects (click, flask, requests, httpx, fastapi, pydantic, rich, uv, ollama, fastmcp, the MCP python-sdk, openai-python, httpie, bat, vite, tailwind, deno, playwright, poetry). No cloning and no execution: these are other people's repositories, so this pass measures what preflight can *read*, not what happens when it runs their install scripts.
+
+| Repo | Commands found | What it shows |
+| --- | --- | --- |
+| sharkdp/bat | 99 | A README full of usage examples is not a quickstart. Running all 99 would be nonsense. |
+| astral-sh/uv | 24 | Two installers (`curl \| sh`, `powershell`), then real commands. |
+| microsoft/playwright | 19 | Node installs plus `npx playwright install`, which downloads browsers. |
+| ollama/ollama | 9 | One install line repeated per platform, then usage. |
+| fastapi, rich, httpx, httpie, openai-python, requests, deno, mcp-sdk | 1-4 | Small, honest quickstarts. |
+| pydantic, poetry, vite, tailwind | 0 | The README is a signpost to a docs site, not instructions. |
+
+Four of nineteen yielded nothing, and that is not a defect: for a mature project the README's job is to point at the docs. preflight has to say "nothing runnable found here" without implying the project is broken.
+
+## Classes added by the second pass
+
+7. **Signpost READMEs** (4/19). No quickstart at all. Report as information, never as a failure.
+8. **Example-heavy READMEs** (bat, 99). Usage examples outnumber setup commands. The default has to be the quickstart path, not every command in the file; `--all` for the curious.
+9. **Platform-specific blocks** (uv, ollama, deno, playwright). `powershell`, `irm`, `brew`, `apt` will fail here for reasons that have nothing to do with the README.
+10. **Remote install scripts** (`curl ... | sh`). Running these is a security decision, not a correctness check.
+
+## What changed in the code
+
+`preflight/policy.py` decides what to run and says why not. Commands for another platform or that need root are skipped, and so are commands that pipe a downloaded script into a shell unless `--allow-remote-installs` is passed. Skipped steps print as `SKIP` with the reason, do not count as failures, and appear in the JSON and markdown reports. A README whose every command is skipped reports "nothing runnable here" and exits 0, because that is not the README's fault.
+
+Classes 7 and 8 are design work for the next commit: a quickstart selector (install/setup/getting-started sections, or the first runnable block) with `--all` to override.

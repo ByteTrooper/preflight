@@ -8,9 +8,10 @@ import tempfile
 from pathlib import Path
 
 from . import __version__
+from .policy import decide
 from .readme_parse import parse_readme
 from .runner import copy_repo, run_steps
-from .verdict import Report
+from .verdict import Report, Skipped
 
 BOLD = "\033[1m"
 RED = "\033[31m"
@@ -41,6 +42,11 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--list", action="store_true", help="print the commands without running them")
     check.add_argument("--json", action="store_true", help="machine-readable output")
     check.add_argument("--markdown", metavar="PATH", help="write a markdown report here")
+    check.add_argument(
+        "--allow-remote-installs",
+        action="store_true",
+        help="also run commands that pipe a downloaded script into a shell",
+    )
     return parser
 
 
@@ -65,8 +71,18 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.list:
         for index, command in enumerate(commands, start=1):
-            print(f"{index:>3}  [{command.section or '-'}]  {command.text}")
+            verdict = decide(command.text, args.allow_remote_installs)
+            label = "run " if verdict.run else "skip"
+            print(f"{index:>3}  {label}  [{command.section or '-'}]  {command.text}")
         return 0
+
+    runnable, skipped = [], []
+    for command in commands:
+        verdict = decide(command.text, args.allow_remote_installs)
+        if verdict.run:
+            runnable.append(command)
+        else:
+            skipped.append(Skipped(command=command.text, section=command.section, reason=verdict.reason))
 
     colour = sys.stdout.isatty()
     with tempfile.TemporaryDirectory(prefix="preflight-check-") as scratch:
@@ -80,19 +96,28 @@ def main(argv: list[str] | None = None) -> int:
             f"README: {len(commands)} command(s) in {len(parsed.sections)} section(s)\n"
         )
         steps = run_steps(
-            commands,
+            runnable,
             cwd=workdir,
             timeout=args.timeout,
             keep_going=args.keep_going,
         )
 
-    report = Report(target=str(target), workdir=str(workdir), steps=steps, total_commands=len(commands))
+    report = Report(
+        target=str(target),
+        workdir=str(workdir),
+        steps=steps,
+        total_commands=len(commands),
+        skipped=skipped,
+    )
 
     for index, step in enumerate(steps, start=1):
         label = _paint("PASS", GREEN, colour) if step.ok else _paint("FAIL", RED, colour)
         print(f"  {label}  {index:>2}  {step.command[:58]:<58} {step.duration_s:>6.1f}s")
 
-    if report.status == "fail":
+    for item in skipped:
+        print(f"  {_paint('SKIP', DIM, colour)}  --  {item.command[:58]:<58} {item.reason}")
+
+    if report.status != "pass":
         print()
         print(report.summary())
 
@@ -103,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(report.to_json())
 
-    return 0 if report.status == "pass" else 1
+    return 0 if report.status in ("pass", "empty") else 1
 
 
 if __name__ == "__main__":
