@@ -11,7 +11,7 @@ Guidance for Codex (and any other agent) working in this repository. Keep it sho
 - `preflight/` - the package. `readme_parse.py` finds commands, `runner.py` executes them, `verdict.py` builds the report, `cli.py` is the entry point.
 - `tests/` - pytest. `tests/fixtures/` holds tiny fake repos used by the tests.
 - `docs/lifecycle.md` - the eight challenge stages and the artifact that proves each one.
-- `docs/evidence/` - the Codex evidence pack (models, reasoning effort, prompts that mattered).
+- `docs/evidence/` - where the Codex evidence pack goes (models, reasoning effort, prompts that mattered). Not written yet.
 
 ## Commands
 
