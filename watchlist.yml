@@ -1,5 +1,9 @@
 # Repositories checked by .github/workflows/watchlist.yml.
 # One issue is opened per repository that starts failing, and closed again when it passes.
+#
+# The default GITHUB_TOKEN can only write issues in this repository. To watch
+# another repository, add a secret named WATCHLIST_TOKEN with issues: write on
+# it, then uncomment the line below.
 repos:
   - ByteTrooper/preflight
-  - ByteTrooper/mcp-bouncer
+  # - ByteTrooper/mcp-bouncer
