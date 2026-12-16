@@ -1,0 +1,5 @@
+# Repositories checked by .github/workflows/watchlist.yml.
+# One issue is opened per repository that starts failing, and closed again when it passes.
+repos:
+  - ByteTrooper/preflight
+  - ByteTrooper/mcp-bouncer
