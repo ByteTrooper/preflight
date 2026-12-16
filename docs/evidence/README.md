@@ -24,7 +24,7 @@ Per-session Codex prompts, the model behind each session, and the reasoning effo
 | Review | One change landed through a pull request with a Codex review requested on it. The review raised three findings (a token that cannot write to other repositories, credentials reaching the checked repository's environment, unhandled subprocess timeouts) and all three were fixed in the same PR before merge | PR #1 | Codex review, security lens on the runner. Per-session record: not retained |
 | Document | README that preflight checks on itself, AGENTS.md, and `docs/` | `README.md`, `AGENTS.md`; nightly self-check run [49670752605](https://github.com/ByteTrooper/preflight/actions/runs/49670752605) | Policy: low for doc regeneration. Per-session record: not retained |
 | Ship | A composite action proven in CI, and a tagged release verified from a fresh clone | `action.yml`; run [49475060594](https://github.com/ByteTrooper/preflight/actions/runs/49475060594); [releases/tag/v0.1.0](https://github.com/ByteTrooper/preflight/releases/tag/v0.1.0) | Policy: medium. Per-session record: not retained |
-| Automate | A nightly workflow that checks the repositories in `watchlist.yml` and keeps one issue per repository that fails | `watchlist.yml`, `.github/workflows/watchlist.yml`, `scripts/watchlist_check.py` | Policy: low, cheap model, no human in the loop. Per-session record: not retained |
+| Automate | A nightly workflow that checks the repositories in `watchlist.yml` and keeps one issue per repository that fails; first dispatch run passed on this repository | `watchlist.yml`, `.github/workflows/watchlist.yml`, `scripts/watchlist_check.py`; run [49715173070](https://github.com/ByteTrooper/preflight/actions/runs/49715173070) | Policy: low, cheap model, no human in the loop. Per-session record: not retained |
 
 ## Commit log
 
@@ -41,4 +41,12 @@ f3baa40 feat: name the likely cause, and ship a composite action
 7b7ae42 fix: make our own README pass our own check
 ca74832 docs: state each stage as it is, not as planned
 016016e docs: mark the evidence pack as not written yet
+1a0cf1d ci: watch a list of repos nightly and keep one issue per failure
+e4926d5 ci: run the watchlist check nightly and on demand
+4e728b7 ci: check the watchlist and keep one issue per failure
+a368174 docs: add the Codex evidence pack
+51b5fbf fix: keep credentials out of the checked repo and handle timeouts
+49be406 docs: say which repositories this token can write to
+bdd9ec8 docs: record what the Codex review found and what was fixed
+2b6919c Merge pull request #1 from ByteTrooper/watchlist-automate
 ```
