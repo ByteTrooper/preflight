@@ -165,5 +165,31 @@
       "repo": "ghostindex",
       "commit": "6738c1f"
     }
+  ],
+  "fixes": [
+    {
+      "repo": "audio-jitter-buffer",
+      "fix_commit": "ac001da",
+      "what_changed": "added an Install section with `pip install -e .` and renamed the CLI section to Run it so the documented command runs after the install",
+      "recheck": "fresh clone at that commit, `--limit 2 --timeout 60`: both commands PASS"
+    },
+    {
+      "repo": "context-deduper",
+      "fix_commit": "d20a1e0",
+      "what_changed": "added an Install section with `pip install -e .` and renamed the CLI section to Run it so the documented command runs after the install",
+      "recheck": "fresh clone at that commit, `--limit 2 --timeout 60`: both commands PASS"
+    },
+    {
+      "repo": "idempotent-tool-executor",
+      "fix_commit": "cfea302",
+      "what_changed": "added an Install section with `pip install -e .` and renamed the CLI section to Run it so the documented command runs after the install",
+      "recheck": "fresh clone at that commit, `--limit 2 --timeout 60`: both commands PASS"
+    },
+    {
+      "repo": "sixtysecond-voice",
+      "fix_commit": null,
+      "what_changed": "not fixed yet: the documented command reads a credentials path from the author's machine",
+      "recheck": "open"
+    }
   ]
 }
