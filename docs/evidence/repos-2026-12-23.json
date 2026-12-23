@@ -1,0 +1,169 @@
+{
+  "tool": "preflight 0.1.0",
+  "date": "2026-12-23",
+  "method": "shallow clone of each repository at the commit below, then `python3 -m preflight check <dir> --limit 1 --timeout 20` from the preflight repo root, on one machine with Python 3.10.12",
+  "executed": [
+    {
+      "repo": "audio-jitter-buffer",
+      "commit": "95506d6",
+      "commands_found": 1,
+      "commands_run": 1,
+      "verdict": "FAIL",
+      "first_command": "python -m audio_jitter_buffer demo --packets 500 --seed 1",
+      "note": "ModuleNotFoundError: No module named audio_jitter_buffer. The README never says how the package gets on the path."
+    },
+    {
+      "repo": "context-deduper",
+      "commit": "91c9be3",
+      "commands_found": 5,
+      "commands_run": 1,
+      "verdict": "FAIL",
+      "first_command": "python -m context_deduper demo",
+      "note": "ModuleNotFoundError: No module named context_deduper. Same missing install step."
+    },
+    {
+      "repo": "idempotent-tool-executor",
+      "commit": "99c7d8e",
+      "commands_found": 3,
+      "commands_run": 1,
+      "verdict": "FAIL",
+      "first_command": "python -m idempotent_tool_executor duplicates --calls 8 --delay-ms 50",
+      "note": "ModuleNotFoundError: No module named idempotent_tool_executor. Same missing install step."
+    },
+    {
+      "repo": "sixtysecond-voice",
+      "commit": "6f76199",
+      "commands_found": 2,
+      "commands_run": 1,
+      "verdict": "FAIL",
+      "first_command": "python3 tools/spoken.py",
+      "note": "FileNotFoundError on /home/sandbox/.vault/elevenlabs-api-key-b1800e/password. The script reads a credentials path that only exists on the author's machine."
+    },
+    {
+      "repo": "tool-policy-guard",
+      "commit": "3441c9c",
+      "commands_found": 3,
+      "commands_run": 1,
+      "verdict": "PASS",
+      "first_command": "git clone https://github.com/ByteTrooper/tool-policy-guard && cd tool-policy-guard",
+      "note": "Passed, but the command that passed is a clone-and-cd, so the pass proves very little. Recorded as a tool limitation, not a clean bill."
+    },
+    {
+      "repo": "sixtysecond",
+      "commit": "44c9f6b",
+      "commands_found": 3,
+      "commands_run": 1,
+      "verdict": "PASS",
+      "first_command": "python3 -m sixtysecond all",
+      "note": ""
+    },
+    {
+      "repo": "hireproof",
+      "commit": "c890ea8",
+      "commands_found": 5,
+      "commands_run": 1,
+      "verdict": "PASS",
+      "first_command": "python3 -m hireproof all --name \"Your Name\" --handle \"@you\"",
+      "note": ""
+    },
+    {
+      "repo": "jobtruth",
+      "commit": "b44fd75",
+      "commands_found": 4,
+      "commands_run": 1,
+      "verdict": "PASS",
+      "first_command": "python3 -m jobtruth all",
+      "note": ""
+    },
+    {
+      "repo": "rejectme",
+      "commit": "b6a1feb",
+      "commands_found": 3,
+      "commands_run": 1,
+      "verdict": "PASS",
+      "first_command": "python3 -m rejectme all",
+      "note": ""
+    },
+    {
+      "repo": "replyodds",
+      "commit": "6d1bf2b",
+      "commands_found": 2,
+      "commands_run": 1,
+      "verdict": "PASS",
+      "first_command": "python3 -m replyodds all",
+      "note": ""
+    },
+    {
+      "repo": "builds",
+      "commit": "b931060",
+      "commands_found": 1,
+      "commands_run": 1,
+      "verdict": "PASS",
+      "first_command": "python3 tools/build.py",
+      "note": ""
+    },
+    {
+      "repo": "labs",
+      "commit": "1f8b75e",
+      "commands_found": 1,
+      "commands_run": 1,
+      "verdict": "PASS",
+      "first_command": "python3 tools/build.py",
+      "note": ""
+    }
+  ],
+  "not_run": [
+    {
+      "repo": "mcp-bouncer",
+      "commit": "8ea5bc2",
+      "commands_found": 3,
+      "first_command": "bash run.sh --ui",
+      "reason": "first documented command starts a server and does not return; a timeout would say more about the tool than about the README"
+    },
+    {
+      "repo": "yojana-saathi",
+      "commit": "84f35ed",
+      "commands_found": 1,
+      "first_command": "python3 -m http.server 8000",
+      "reason": "same: a server, blocks by design"
+    },
+    {
+      "repo": "tomato-ai-platform",
+      "commit": "6b3f337",
+      "commands_found": 6,
+      "first_command": "python -m venv venv && . venv/bin/activate",
+      "reason": "venv, pip install from the network, then uvicorn; out of scope for a first pass"
+    },
+    {
+      "repo": "red-water-trial",
+      "commit": "f02776b",
+      "commands_found": 10,
+      "first_command": "python3 -m venv .venv && . .venv/bin/activate",
+      "reason": "venv plus pip install -e .[dev,server,stt] plus make; heavy and network-bound"
+    },
+    {
+      "repo": "santa-hotline",
+      "commit": "975ea90",
+      "commands_found": 7,
+      "first_command": "export BOLNA_API_KEY=...",
+      "reason": "needs a third-party API key that a stranger would not have"
+    },
+    {
+      "repo": "agentic-portfolio",
+      "commit": "2730bee",
+      "commands_found": 5,
+      "first_command": "git clone https://github.com/cognizant-ai-labs/agentic-web",
+      "reason": "first command clones a different repository; the check would not describe this repo"
+    }
+  ],
+  "no_commands": [
+    {
+      "repo": "applywindow",
+      "commit": "cb22fb4"
+    },
+    {
+      "repo": "ghostindex",
+      "commit": "6738c1f"
+    }
+  ]
+}
