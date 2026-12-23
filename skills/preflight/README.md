@@ -23,7 +23,7 @@ Then ask Claude to check a repository's README, or run it yourself:
 python3 ~/.claude/skills/preflight/scripts/check.py .
 ```
 
-Requirements: Python 3.10+ and git. The checker uses the standard library only, so there is nothing to pip install and nothing to fetch at run time.
+Requirements: Python 3.10+. The checker uses the standard library only, so there is nothing to pip install and nothing to fetch at run time.
 
 ## What is in here
 
