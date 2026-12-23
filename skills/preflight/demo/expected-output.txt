@@ -1,0 +1,20 @@
+# Captured output of `bash demo/run.sh` on 23 December 2026, Python 3.10.12.
+# The scratch directory name changes on every run; nothing else should.
+
+1. The demo repository, as a stranger would find it:
+preflight 0.1.0 - /tmp/preflight-check-gll4sk30/stranger-demo
+README: 1 command(s) from the quickstart sections (2 sections in the file)
+
+  FAIL   1  python3 tools/serve.py --port 8080                            0.0s
+
+A stranger would stop at step 1 of 1 (section "Quickstart"): `python3 tools/serve.py --port 8080` exited 2 after 0.0s.
+  error: python3: can't open file '/tmp/preflight-check-gll4sk30/stranger-demo/tools/serve.py': [Errno 2] No such file or directory
+  cause: the README names a file or directory that is not in the repo
+
+2. The same repository after fixing the one line the report named:
+preflight 0.1.0 - /tmp/preflight-check-e4xpemvs/repo
+README: 1 command(s) from the quickstart sections (2 sections in the file)
+
+  PASS   1  python3 tools/server.py --port 8080                           0.0s
+
+demo ok: the break was caught, and the fix cleared it.
