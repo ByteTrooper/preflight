@@ -33,7 +33,7 @@ Then, from the repository you want to check:
 python3 "$SKILL_DIR/scripts/check.py" .
 ```
 
-Requirements: Python 3.10+ and git. Nothing to install, no network, no configuration. Exit code 0 means the documented path works (or the README documents nothing runnable), 1 means a reader would get stuck, 2 means there is no README.
+Requirements: Python 3.10+. Nothing to install, no network, no configuration. Exit code 0 means the documented path works (or the README documents nothing runnable), 1 means a reader would get stuck, 2 means there is no README.
 
 To check another repository, pass its path: `python3 "$SKILL_DIR/scripts/check.py" ../some-repo`.
 
