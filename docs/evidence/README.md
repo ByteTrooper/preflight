@@ -17,7 +17,7 @@ Per-session Codex prompts, the model behind each session, and the reasoning effo
 
 | Stage | What was actually done | Where you can check it | Model and reasoning effort |
 | --- | --- | --- | --- |
-| Understand | 9 of the author's own repositories were cloned and their documented commands run; 19 well-known external READMEs were fetched and parsed but not run, because they belong to other people | `docs/research/readme-failures.md`; commits `6352bed`, `36dff78` | Policy: high reasoning. Per-session record: not retained |
+| Understand | 20 of the author's own repositories cloned and checked on 23 Dec 2026: 12 executed, 8 passed, 4 failed, 6 not run with the reason recorded for each. Earlier pass: 19 well-known external READMEs fetched and parsed but not run, because they belong to other people | `docs/evidence/repos-2026-12-23.md` and `repos-2026-12-23.json`; `docs/research/readme-failures.md`; commits `6352bed`, `36dff78`, `0f5b8cb` | Policy: high reasoning. Per-session record: not retained |
 | Plan | Six milestones with acceptance criteria that can be checked without reading the implementation, written before the code | `docs/plan.md`; commit `6352bed` | Policy: high reasoning. Per-session record: not retained |
 | Build | The parser, runner, verdict, policy and CLI; 1,543 lines including tests, standard library only | commits `7943324`, `ba66690`, `b149e0a`, `e147c1d`, `f3baa40`, `7b7ae42` | Policy: medium, tests first for parser edge cases. Per-session record: not retained |
 | Test | 48 tests across seven files, green on Python 3.10 and 3.12 in CI | `tests/`; run [49475060644](https://github.com/ByteTrooper/preflight/actions/runs/49475060644) | Policy: medium. Per-session record: not retained |
