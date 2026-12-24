@@ -1,17 +1,17 @@
 # The eight stages
 
-The challenge asks for a project taken through all eight stages: Understand, Plan, Build, Test, Review, Document, Ship, Automate. This file is the map: what the stage means here, the artifact that proves it, how Codex is used, and, where a stage is not finished, what is still missing. The evidence pack in `docs/evidence/` will carry the receipts; it is not written yet.
+The challenge asks for a project taken through all eight stages: Understand, Plan, Build, Test, Review, Document, Ship, Automate. This file is the map: what the stage means here, the artifact that proves it, and how Codex is used. Every row now names something you can open. The receipts are in `docs/evidence/`, and the one place the tool itself is used on real repositories is `docs/evidence/repos-2026-12-23.md`.
 
 | Stage | What it means for preflight | Artifact that proves it | How Codex is used |
 | --- | --- | --- | --- |
-| Understand | Find out how READMEs actually break before designing anything | `docs/research/readme-failures.md` - 9 of my own repos checked by running them, plus 19 external READMEs parsed but not run. Running 30 repos end to end is the next step. | Read-only discovery across cloned repos; exec plan mode, high reasoning |
+| Understand | Find out how READMEs actually break before designing anything | `docs/research/readme-failures.md` - 9 of my own repos checked by hand; `docs/evidence/repos-2026-12-23.md` - 20 of my own repos checked with the tool itself, 12 executed, 8 passed, 4 failed, 6 not run with the reason recorded; 19 external READMEs parsed but not run | Read-only discovery across cloned repos; exec plan mode, high reasoning |
 | Plan | Decide the smallest thing that is still honest | `docs/plan.md` - milestones with acceptance criteria, written before code | Plan mode; the plan is reviewed and edited by hand before Build |
 | Build | The checker itself | `preflight/` package, one commit per milestone | CLI agent, medium reasoning; tests first for parser edge cases |
-| Test | Prove the parser and runner on hostile input | `tests/`, seven files, green in CI on Python 3.10 and 3.12. No coverage report is generated yet. | Tests written before implementation; `pytest -q` in the loop |
-| Review | Someone other than the author reads the diff | Not yet. Every commit so far went straight to main, so there are no pull requests and no review threads to point at. Planned: one PR per change with `@codex review`, findings triaged in the thread. | Codex review on every PR, security lens on the runner |
+| Test | Prove the parser and runner on hostile input | `tests/`, 48 tests across seven files, green in CI on Python 3.10 and 3.12, coverage reported in CI and gated at 90% (93% on 24 Dec) | Tests written before implementation; `pytest -q` in the loop |
+| Review | Someone other than the author reads the diff | Two pull requests, both with a Codex review and the findings fixed before merge: PR #1 (a token that could not write to other repositories, credentials reaching the checked repository's environment, unhandled subprocess timeouts) and PR #2 (packaging the checker as a Claude Code skill). Threads: `pull/1`, `pull/2` | Codex review on every PR, security lens on the runner |
 | Document | A stranger can use it without asking | README quickstart that preflight itself checks, `docs/`, AGENTS.md | `/init` then hand-edited; docs regenerated when behavior changes |
-| Ship | It runs somewhere other than the laptop | `action.yml`, proven by `.github/workflows/action-selftest.yml`. Not yet: a tagged release, a live report page. | Codex CLI in CI (`codex exec`) for the nightly run |
-| Automate | It runs without a human | `self-check.yml` runs nightly on a schedule and checks this repo. Not yet: `watchlist.yml`, and a workflow that opens an issue when a watched repo starts failing. | Scheduled task + GitHub Actions; low reasoning, cheap model, no human in the loop |
+| Ship | It runs somewhere other than the laptop | `action.yml`, proven by `.github/workflows/action-selftest.yml`; tagged release `v0.1.0` (16 Dec) verified from a fresh clone | Codex CLI in CI (`codex exec`) for the nightly run |
+| Automate | It runs without a human | `self-check.yml` runs nightly and checks this repo; `watchlist.yml` checks every repository listed in `watchlist.yml` and keeps one issue per failing repository, opened and closed automatically | Scheduled task + GitHub Actions; low reasoning, cheap model, no human in the loop |
 
 ## Model and reasoning-effort policy
 
