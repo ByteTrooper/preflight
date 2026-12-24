@@ -6,6 +6,22 @@ CI runs the commands you configured. Nobody runs the commands you *documented*. 
 
 preflight copies a repo into a scratch directory, pulls the shell commands out of the README, and runs them in order the way a first-time reader would. It stops where they would stop and tells you what they would have seen.
 
+## Start here, in 60 seconds
+
+```bash
+git clone https://github.com/ByteTrooper/preflight && cd preflight
+python3 -m preflight check examples/broken-demo   # exits 1 and names the cause
+python3 -m preflight check examples/good-demo     # exits 0, nothing to fix
+```
+
+Then point it at a repository of your own:
+
+```bash
+python3 -m preflight check /path/to/your/repo
+```
+
+That is the whole product: it runs what your README documents, in a copy, and stops where a stranger would stop.
+
 ## Why this is worth a month
 
 Every portfolio repo, take-home and hackathon submission is read by someone who will run the README once, badly, in a hurry. A green CI badge proves nothing to that person. The gap between "the tests pass on my machine" and "a stranger can start this" is where projects lose credibility, and nothing checks the second thing.
